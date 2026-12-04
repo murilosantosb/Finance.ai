@@ -71,6 +71,28 @@ export async function createTransaction(req: Request, res: Response): Promise<vo
 }
 
 
+export const getUserTransactions = async (googleId: String) => {
+    try {
+        const user = await UserModel.findOne({ googleId });
+
+        if(!user) {
+            console.error("Usuário não foi encontrado.");
+        }
+
+        const userTransaction = await TransactionModel.find({ userId: googleId })
+            .sort({ date: -1 })
+            .limit(14)
+            .lean()
+            .exec();
+
+        return userTransaction;
+
+    } catch (error) {
+        console.error("Erro ao tentar encontrar transações do usuário. ", error);
+    }
+}
+
+
 export async function getUserTransactionsById(req: Request, res: Response) {
     try {
         const { googleId } = req.params;
@@ -155,7 +177,6 @@ export const deleteTransactionById = async (req: Request, res: Response) => {
         return;
     }
 }
-
 
 
 export const updateTransactionById = async (req: Request, res: Response): Promise<void> => {
@@ -252,3 +273,5 @@ export const updateTransactionById = async (req: Request, res: Response): Promis
         return;
     }
 }
+
+
