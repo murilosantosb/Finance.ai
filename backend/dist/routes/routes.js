@@ -9,9 +9,11 @@ const routes = (0, express_1.default)();
 const userRoute_1 = __importDefault(require("./userRoute"));
 const transactionRoute_1 = __importDefault(require("./transactionRoute"));
 const categoryRoute_1 = __importDefault(require("./categoryRoute"));
+const reportRoute_1 = __importDefault(require("./reportRoute"));
 routes.use("/api/users", userRoute_1.default);
 routes.use("/api/transaction", transactionRoute_1.default);
 routes.use("/api/category", categoryRoute_1.default);
+routes.use("/api/report", reportRoute_1.default);
 routes.get("/", (req, res) => {
     res.send("API Working!");
 });

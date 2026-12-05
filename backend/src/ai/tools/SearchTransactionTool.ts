@@ -16,7 +16,7 @@ export const SearchTransactionTool = tool(
     },
     {
         name: "search_transaction",
-        description: "Essa ferramenta é responsável por buscar as transações do usuário autenticado.",
+        description: "Consulta o resumo das transações registradas pelo usuário autenticado nos últimos 30 dias.",
         schema: z.object({})
     }
 );
