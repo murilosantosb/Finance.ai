@@ -16,9 +16,19 @@
 
 ✔️ Listagem de transações
 
+✔️ Relatório financeiro gerado por IA com base nas transações dos últimos 30 dias
+
 ✔️ Deploy automático backend via Render
 
 ✔️ Deploy automático frontend via Vercel
+
+## 🤖 Relatório financeiro com IA
+
+O Finance AI conta com um assistente de educação financeira que gera relatórios em português a partir das transações cadastradas nos últimos 30 dias. O relatório apresenta receitas, despesas, investimentos, resultados do período e despesas por categoria, além de sugestões compatíveis com os dados disponíveis.
+
+Na aplicação, abra **Relatório IA** para consultar o relatório mais recente ou gerar um novo. Os relatórios gerados são armazenados no MongoDB. A análise depende das movimentações cadastradas e não representa necessariamente o saldo atual ou o dinheiro disponível.
+
+O agente usa LangChain e Groq, com o modelo `openai/gpt-oss-20b` por padrão. Para habilitar a funcionalidade, configure `GROQ_API_KEY` no arquivo `.env` do backend. Opcionalmente, defina `GROQ_MODEL` para escolher outro modelo disponível na Groq.
 
 ## 💻 Tecnologias Utilizadas
 
@@ -31,6 +41,8 @@ Banco de Dados: MongoDB
 Autenticação: NextAuth
 
 Gráficos: Chart.js
+
+Inteligência artificial: LangChain e Groq
 
 Deploy: Render && Vercel
 
