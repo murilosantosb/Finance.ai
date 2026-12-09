@@ -1,9 +1,8 @@
-import mongoose from "mongoose";
 import { Request, Response } from "express"
 import UserModel from "../models/User";
 import ReportModel from "../models/Report";
 import { agent } from "../ai/agent";
-import { agentContextSchema } from "../ai/tools/SearchTransactionTool";
+import { AIMessage } from "@langchain/core/messages";
 
 
 export const getUserReportById = async (req: Request, res: Response): Promise<void> => {
@@ -18,7 +17,7 @@ export const getUserReportById = async (req: Request, res: Response): Promise<vo
             return;
         }
 
-        const userReport = await ReportModel.find({ googleId })
+        const userReport = await ReportModel.find({ userId: googleId })
             .sort({ date: -1 })
             .limit(1)
             .exec();
@@ -39,8 +38,6 @@ export const createUserReport = async (req: Request, res: Response): Promise<voi
 
         const { googleId } = req.params;
 
-        const date = Date.now()
-
         const user = await UserModel.findOne({ googleId });
 
         if(!user) {
@@ -54,11 +51,19 @@ export const createUserReport = async (req: Request, res: Response): Promise<voi
             { context: { googleId } }
         );
 
-        // const newReport = await ReportModel.create(
-        //     [{ googleId, response, date}]
-        // );
+        const aiResponse = response.messages
+            .filter((message) => AIMessage.isInstance(message))
+            .at(-1);
 
-        res.status(201).json(response);
+        const content = aiResponse?.text;
+
+        if (!content?.trim()) {
+            throw new Error("A IA não retornou conteúdo para o relatório.");
+        }
+
+        const newReport = await ReportModel.create({ userId: googleId, content, date: new Date() });
+
+        res.status(201).json(newReport);
 
     }
     catch(error) {

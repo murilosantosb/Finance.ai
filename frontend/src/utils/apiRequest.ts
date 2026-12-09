@@ -1,8 +1,5 @@
 import { apiRequestProps } from "@/interfaces/apiType";
 
-// URL PRODUÇÃO : https://finance-ai-api.onrender.com/
-// URL DEV http://localhost:5000/api"
-
 async function apiRequest<T>({ endpoint, method, body, autoFetch = true }: apiRequestProps<T | null>) {
     const baseUrl = "https://finance-ai-api.onrender.com/api";
     const url = `${baseUrl}${endpoint}`;

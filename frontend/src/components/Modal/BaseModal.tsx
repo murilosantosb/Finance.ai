@@ -38,7 +38,7 @@ const BaseModal: React.FC<BaseModalPropss> = (props) => {
       </Button>
 
       <Modal
-       dialogClassName="modal-container"
+       dialogClassName={`modal-container${modalVariant === "IA" ? " modal-open-ia" : ""}`}
        className='d-flex'
        centered show={show} onHide={handleClose}
        >

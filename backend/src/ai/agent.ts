@@ -6,24 +6,18 @@ import { createAgent } from "langchain";
 import { agentContextSchema, SearchTransactionTool } from "./tools/SearchTransactionTool";
 
 
-// const model = new ChatGroq({
-//     model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
-//     reasoningEffort: "low"
-// })
-
-// const model = new AzureChatOpenAI({
-//     azureOpenAIApiInstanceName: "ecomart-resource",
-//     azureOpenAIApiDeploymentName: process.env.AZURE_OPENAI_DEPLOYMENT,
-//     azureOpenAIEndpoint: process.env.AZURE_OPENAI_ENDPOINT,
-//     azureOpenAIApiKey: process.env.AZURE_OPENAI_API_KEY,
-//     model: process.env.AZURE_OPENAI_DEPLOYMENT
-// })
-
-const model = new ChatOpenAI({
-    apiKey: process.env.AZURE_OPENAI_API_KEY,
-    model: process.env.AZURE_OPENAI_DEPLOYMENT,
-    configuration: {baseURL: process.env.AZURE_OPENAI_ENDPOINT}
+const model = new ChatGroq({
+    model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
+    temperature: 0.7
 })
+
+
+// Caso for utilizar Azure OpenAI, use a configuração abaixo
+// const model = new ChatOpenAI({
+//     apiKey: process.env.AZURE_OPENAI_API_KEY,
+//     model: process.env.AZURE_OPENAI_DEPLOYMENT,
+//     configuration: {baseURL: process.env.AZURE_OPENAI_ENDPOINT}
+// })
 
 export const agent = createAgent({
     model,
