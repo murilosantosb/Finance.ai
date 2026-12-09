@@ -41,6 +41,35 @@
     overflow-wrap: break-word; 
 }
 
+.modal-open-ia {
+    width: calc(100% - 2rem) !important;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+
+    .modal-content {
+        max-height: inherit;
+    }
+
+    section {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        max-height: inherit;
+    }
+
+    .modal-header,
+    .modal-footer {
+        flex-shrink: 0;
+    }
+
+    .modal-body-custom {
+        display: block;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+    }
+}
+
 .modal-footer {
     display: flex;
     gap: 10px;

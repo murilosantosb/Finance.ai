@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateTransactionById = exports.deleteTransactionById = void 0;
+exports.updateTransactionById = exports.deleteTransactionById = exports.getUserTransactions = void 0;
 exports.createTransaction = createTransaction;
 exports.getUserTransactionsById = getUserTransactionsById;
 const User_1 = __importDefault(require("../models/User"));
@@ -74,6 +74,52 @@ function createTransaction(req, res) {
         }
     });
 }
+const getUserTransactions = (googleId) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const user = yield User_1.default.findOne({ googleId });
+        if (!user) {
+            console.error("Usuário não foi encontrado.");
+        }
+        const end = new Date();
+        const start = new Date(end.getTime() - 30 * 24 * 60 * 60 * 1000);
+        const userTransaction = yield Transaction_1.default.find({ userId: googleId, date: { $gte: start, $lte: end } })
+            .sort({ date: -1 })
+            .lean()
+            .exec();
+        const totals = { GAIN: 0, SPENT: 0, INVESTMENT: 0 };
+        const expensesByCategory = new Map();
+        for (const transaction of userTransaction) {
+            const type = transaction.financial_category;
+            if (type in totals)
+                totals[type] += transaction.amount;
+            if (type === "SPENT") {
+                const category = transaction.category || "Sem categoria";
+                expensesByCategory.set(category, (expensesByCategory.get(category) || 0) + transaction.amount);
+            }
+        }
+        const formatBRL = (cents) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
+        return {
+            scope: "Transações registradas nos últimos 30 dias, até o momento da consulta",
+            transactionCount: userTransaction.length,
+            period: { start, end },
+            totals: {
+                income: formatBRL(totals.GAIN),
+                expenses: formatBRL(totals.SPENT),
+                investments: formatBRL(totals.INVESTMENT),
+                incomeMinusExpenses: formatBRL(totals.GAIN - totals.SPENT),
+                netAfterInvestments: formatBRL(totals.GAIN - totals.SPENT - totals.INVESTMENT),
+            },
+            expensesByCategory: Array.from(expensesByCategory)
+                .sort((a, b) => b[1] - a[1])
+                .map(([category, amount]) => ({ category, amount: formatBRL(amount) })),
+        };
+    }
+    catch (error) {
+        console.error("Erro ao tentar encontrar transações do usuário. ", error);
+        throw error;
+    }
+});
+exports.getUserTransactions = getUserTransactions;
 function getUserTransactionsById(req, res) {
     return __awaiter(this, void 0, void 0, function* () {
         try {
